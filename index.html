@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ tay lâm sàng</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14243a;--sub:#5b6b80;--acc:#0b5ea8;--line:#dbe4ef}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1722;--card:#18232f;--ink:#e8eef6;--sub:#9db0c6;--acc:#6db3f2;--line:#26364a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 20px 8px;max-width:760px;margin:0 auto}
+h1{margin:0;font-size:28px}
+.sub{color:var(--sub);margin:6px 0 0;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:12px 20px 40px}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink);margin:14px 0}
+.grid{display:grid;gap:12px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+a.card:active,a.card:hover{border-color:var(--acc)}
+.t{font-size:18px;font-weight:600;color:var(--acc)}
+.d{font-size:14px;color:var(--sub);margin-top:4px}
+.note{color:var(--sub);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Sổ tay lâm sàng</h1>
+<p class="sub">Khoa Tim mạch Can thiệp - Bệnh viện Hồng Hưng</p>
+</header>
+<main>
+<input id="q" type="search" placeholder="Tìm sổ tay..." autocomplete="off">
+<div id="list" class="grid"></div>
+<p class="note" id="note"></p>
+</main>
+<script>
+var OWNER="Thai-binh-duong-1992", PREFIX="so-tay-";
+// Tên hiển thị; sổ tay mới chưa có trong bảng này vẫn tự hiện với tên suy ra từ tên kho.
+var TITLES={
+ "so-tay-dmv":["Sổ tay động mạch vành","Chăm sóc bệnh nhân bệnh động mạch vành"],
+ "so-tay-dot-quy":["Sổ tay đột quỵ",""],
+ "so-tay-suy-tim":["Sổ tay suy tim",""],
+ "so-tay-dieu-duong":["Sổ tay điều dưỡng tim mạch",""],
+ "so-tay-nguy-co-tim-mach":["Sổ tay nguy cơ tim mạch",""],
+ "so-tay-benh-co-tim":["Sổ tay bệnh cơ tim",""],
+ "so-tay-pacing":["Sổ tay máy tạo nhịp (pacing)",""],
+ "so-tay-data-science":["Sổ tay data science",""]
+};
+// Kho có đường dẫn riêng (không ở thư mục gốc của trang)
+var PATHS={"so-tay-dmv":"sotay/"};
+// Danh sách dự phòng nếu GitHub API tạm thời không trả về
+var FALLBACK=["So-tay-DMV","So-tay-dot-quy","So-tay-suy-tim","So-tay-dieu-duong","So-tay-nguy-co-tim-mach","So-tay-benh-co-tim","So-tay-pacing","So-tay-data-science"];
+var items=[];
+function humanize(n){var s=n.slice(PREFIX.length).replace(/-/g," ");return "Sổ tay "+s;}
+function build(names){
+  items=names.filter(function(n){return n.toLowerCase().indexOf(PREFIX)===0 && n.toLowerCase()!=="so-tay-lam-sang";})
+   .map(function(n){var k=n.toLowerCase(),t=TITLES[k]||[humanize(n),""];
+     return {title:t[0],desc:t[1],url:"https://"+OWNER.toLowerCase()+".github.io/"+n+"/"+(PATHS[k]||"")};})
+   .sort(function(a,b){return a.title.localeCompare(b.title,"vi");});
+  render();
+}
+function render(){
+  var q=document.getElementById("q").value.trim().toLowerCase(),box=document.getElementById("list");
+  box.innerHTML="";
+  items.filter(function(i){return !q||(i.title+" "+i.desc).toLowerCase().indexOf(q)>=0;}).forEach(function(i){
+    var a=document.createElement("a");a.className="card";a.href=i.url;
+    a.innerHTML='<div class="t"></div><div class="d"></div>';
+    a.firstChild.textContent=i.title;a.lastChild.textContent=i.desc;box.appendChild(a);
+  });
+}
+document.getElementById("q").addEventListener("input",render);
+fetch("https://api.github.com/users/"+OWNER+"/repos?per_page=100&type=owner")
+ .then(function(r){if(!r.ok)throw 0;return r.json();})
+ .then(function(rs){build(rs.filter(function(r){return !r.fork&&!r.archived&&!r.private;}).map(function(r){return r.name;}));})
+ .catch(function(){build(FALLBACK);document.getElementById("note").textContent="Đang hiển thị danh sách lưu sẵn (không kết nối được danh sách mới nhất).";});
+</script>
+</body>
+</html>
