@@ -48,12 +48,13 @@ var TITLES={
  "so-tay-sieu-am-tim":["Sổ tay siêu âm tim",""],
  "so-tay-nguy-co-chu-phau":["Sổ tay nguy cơ chu phẫu",""],
  "so-tay-can-thiep-tim-bam-sinh":["Sổ tay can thiệp tim bẩm sinh",""],
- "so-tay-benh-ly-than-kinh":["Sổ tay bệnh lý thần kinh",""]
+ "so-tay-benh-ly-than-kinh":["Sổ tay bệnh lý thần kinh",""],
+ "so-tay-hoi-suc-tim-mach":["Sổ tay hồi sức tim mạch",""]
 };
 // Kho có đường dẫn riêng (không ở thư mục gốc của trang)
 var PATHS={"so-tay-dmv":"sotay/"};
 // Danh sách dự phòng nếu GitHub API tạm thời không trả về
-var FALLBACK=["So-tay-DMV","So-tay-dot-quy","So-tay-suy-tim","So-tay-dieu-duong","So-tay-nguy-co-tim-mach","So-tay-benh-co-tim","So-tay-pacing","So-tay-data-science","So-tay-khang-sinh","So-tay-sieu-am-tim","So-tay-nguy-co-chu-phau","So-tay-can-thiep-tim-bam-sinh","So-tay-benh-ly-than-kinh"];
+var FALLBACK=["So-tay-DMV","So-tay-dot-quy","So-tay-suy-tim","So-tay-dieu-duong","So-tay-nguy-co-tim-mach","So-tay-benh-co-tim","So-tay-pacing","So-tay-data-science","So-tay-khang-sinh","So-tay-sieu-am-tim","So-tay-nguy-co-chu-phau","So-tay-can-thiep-tim-bam-sinh","So-tay-benh-ly-than-kinh","So-tay-hoi-suc-tim-mach"];
 var items=[];
 function humanize(n){var s=n.slice(PREFIX.length).replace(/-/g," ");return "Sổ tay "+s;}
 function build(names){
